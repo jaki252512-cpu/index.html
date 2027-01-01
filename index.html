@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فعالیت منزل - مرتب کردن جملات نامرتب</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tahoma,sans-serif;background:linear-gradient(135deg,#fef3c7,#fde68a,#fcd34d);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:15px;overflow-x:hidden;position:relative}
+.bg-particles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.particle{position:absolute;width:14px;height:14px;background:radial-gradient(circle,#fde68a,#f59e0b);border-radius:50%;opacity:.35;animation:float 12s infinite ease-in-out}
+@keyframes float{0%,100%{transform:translateY(0) translateX(0) scale(1);opacity:.3}50%{transform:translateY(-60px) translateX(30px) scale(1.3);opacity:.6}}
+.container{max-width:950px;width:100%;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-radius:28px;box-shadow:0 20px 60px rgba(217,119,6,.35),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;position:relative;z-index:1;border:1px solid rgba(255,255,255,.7)}
+.sidebar{position:absolute;top:0;right:0;width:180px;height:100%;background:linear-gradient(180deg,#b45309,#78350f);color:#fff;padding:24px 10px;display:flex;flex-direction:column;gap:12px;font-size:12px;z-index:10;align-items:center}
+.sidebar .item{background:rgba(255,255,255,.16);padding:8px 6px;border-radius:12px;text-align:center;line-height:1.7;width:100%;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2)}
+.sidebar .label{font-size:10px;opacity:.85;display:block;margin-bottom:2px}
+.sidebar .value{font-weight:bold;font-size:11px}
+.main{margin-right:180px;padding:20px 22px 16px;min-height:640px;display:flex;flex-direction:column;align-items:center}
+.header{text-align:center;margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid #fef3c7;width:100%}
+.header h1{font-size:21px;color:#b45309;text-shadow:0 2px 4px rgba(180,83,9,.2)}
+.header .sub{font-size:11px;color:#92400e;margin-top:3px}
+.progress{font-size:13px;color:#78350f;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;width:100%}
+.progress .count{background:linear-gradient(135deg,#fde68a,#fbbf24);color:#78350f;padding:5px 14px;border-radius:20px;font-weight:bold;box-shadow:0 4px 10px rgba(245,158,11,.35)}
+.prompt{font-size:13px;color:#78350f;background:#fef3c7;padding:8px 16px;border-radius:14px;margin-bottom:12px;font-weight:bold;text-align:center;box-shadow:0 2px 6px rgba(245,158,11,.2)}
+.sentence-slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;margin-bottom:16px;padding:14px;background:#fffbeb;border-radius:16px;border:2px dashed #f59e0b;min-height:90px;align-items:center;transition:.25s}
+.sentence-slots.over{background:#fef3c7;border-color:#b45309}
+.sentence-slots.correct{background:#dcfce7;border-color:#16a34a;border-style:solid}
+.slot-word{min-width:68px;height:44px;padding:0 12px;border:2px dashed #d97706;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#78350f;transition:.2s}
+.slot-word.filled{border-style:solid;border-color:#f59e0b;background:#fef3c7}
+.slot-word.correct{border-color:#16a34a;background:#dcfce7;color:#15803d}
+.words-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;direction:rtl;margin-bottom:14px;min-height:56px}
+.word-card{padding:11px 18px;background:linear-gradient(145deg,#fbbf24,#f59e0b);border-radius:14px;font-size:17px;font-weight:bold;color:#fff;cursor:grab;touch-action:none;box-shadow:0 8px 18px rgba(245,158,11,.5),inset 0 1px 0 rgba(255,255,255,.4);user-select:none;transition:.2s cubic-bezier(.34,1.56,.64,1);text-shadow:0 2px 4px rgba(120,53,15,.4)}
+.word-card:hover{transform:translateY(-4px) scale(1.05)}
+.word-card.used{opacity:0;transform:scale(0);pointer-events:none}
+.word-card.dragging{opacity:.4;transform:scale(.9)}
+.ghost{position:fixed;pointer-events:none;z-index:9999;padding:11px 18px;background:linear-gradient(145deg,#fbbf24,#f59e0b);border-radius:14px;font-size:17px;font-weight:bold;color:#fff;box-shadow:0 15px 35px rgba(0,0,0,.35);transform:translate(-50%,-50%) rotate(-6deg) scale(1.08);font-family:Tahoma,sans-serif;text-shadow:0 2px 4px rgba(120,53,15,.4)}
+.star{position:fixed;font-size:24px;pointer-events:none;z-index:9998;animation:starFly 1.2s ease-out forwards}
+@keyframes starFly{0%{opacity:1;transform:translate(-50%,-50%) scale(0) rotate(0)}30%{transform:translate(-50%,-50%) scale(1.3) rotate(90deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(360deg)}}
+.bear{position:fixed;bottom:15px;left:15px;font-size:52px;z-index:9997;animation:bearIdle 2.5s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));pointer-events:none;transition:.3s}
+@keyframes bearIdle{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.bear.happy{animation:bearHappy .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bearHappy{0%{transform:scale(1) rotate(0)}50%{transform:scale(1.4) rotate(15deg)}100%{transform:scale(1) rotate(0)}}
+.bear.sad{animation:bearSad .5s ease}
+@keyframes bearSad{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-8deg)}75%{transform:translateX(8px) rotate(8deg)}}
+.celebrate-overlay{position:fixed;inset:0;z-index:10000;background:radial-gradient(circle,#fef3c7,#fbbf24,#d97706);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s;padding:20px;overflow:hidden}
+.celebrate-overlay.show{opacity:1;pointer-events:auto}
+.celebrate-emoji{font-size:100px;margin-bottom:10px;animation:bounceBig 1s ease infinite;filter:drop-shadow(0 10px 24px rgba(0,0,0,.3))}
+@keyframes bounceBig{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-18px) scale(1.08)}}
+.celebrate-word{font-size:40px;font-weight:bold;color:#78350f;text-shadow:0 4px 0 #fde68a,0 10px 24px rgba(0,0,0,.3);direction:rtl;animation:wordPop .6s cubic-bezier(.34,1.56,.64,1);text-align:center;line-height:1.7;padding:0 10px}
+@keyframes wordPop{0%{transform:scale(0) rotate(-10deg);opacity:0}70%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.celebrate-msg{font-size:22px;font-weight:bold;color:#92400e;margin-top:18px;text-align:center}
+.celebrate-score{font-size:18px;color:#78350f;margin-top:10px;font-weight:bold}
+.celebrate-btn{margin-top:26px;padding:14px 40px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:16px;font-size:18px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 10px 24px rgba(22,163,74,.5),inset 0 2px 0 rgba(255,255,255,.3);animation:btnPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes btnPop{0%{transform:scale(0)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.celebrate-btn:hover{transform:translateY(-3px) scale(1.03)}
+.result{text-align:center;padding:20px 10px}
+.result h2{font-size:26px;color:#b45309;margin-bottom:12px}
+.result .score{font-size:44px;font-weight:bold;color:#16a34a;margin:15px 0;text-shadow:0 4px 10px rgba(22,163,74,.25)}
+.result .detail{font-size:15px;color:#78350f;line-height:2}
+.btn-restart{margin-top:20px;padding:13px 34px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(245,158,11,.45);transition:.2s}
+.btn-restart:hover{transform:translateY(-3px) scale(1.03)}
+@media(max-width:650px){
+.sidebar{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px;gap:6px;justify-content:center}
+.sidebar .item{flex:1;min-width:85px;padding:6px;font-size:10px}
+.main{margin-right:0;padding:14px;min-height:auto}
+.slot-word{font-size:14px;min-width:56px;height:40px;padding:0 8px}
+.word-card,.ghost{font-size:15px;padding:9px 14px}
+.celebrate-word{font-size:26px;letter-spacing:0}
+.celebrate-emoji{font-size:74px}
+.bear{font-size:42px;bottom:8px;left:8px}
+}
+</style>
+</head>
+<body>
+<div class="bg-particles" id="bgParticles"></div>
+<div class="container">
+<div class="sidebar">
+<div class="item"><span class="label">دانش آموز</span><span class="value">فاطمه هدی</span></div>
+<div class="item"><span class="label">معلم</span><span class="value">خانم رمضی</span></div>
+<div class="item"><span class="label">مدرسه</span><span class="value">شاهد عارف</span></div>
+</div>
+<div class="main">
+<div class="header"><h1>فعالیت منزل 📝</h1><div class="sub">مرتب کردن جملات نامرتب - پایه اول</div></div>
+<div class="progress" id="progressBar"><span>جمله <span id="currentQ">1</span> از <span id="totalQ">0</span></span><span class="count" id="scoreDisplay">امتیاز: 0</span></div>
+<div id="gameBox"></div>
+</div>
+</div>
+<div class="bear" id="bear">🐻</div>
+<div class="celebrate-overlay" id="celebrateOverlay"></div>
+<script>
+// ۳۰ جمله با حروفِ خوانده‌شده تا درس «اُ / ُ» (ا، ب، ن، د، م، ی، س، ت، ش، ر، ز، و + اعراب)
+const sentences = [
+  {w:["دوستان","مَن","بویِ","دریا","را","دوست","دارند"], e:"🌊"},
+  {w:["مادَرِ","مَن","روسریِ","آبی","دارد"], e:"🧣"},
+  {w:["در","بارانِ","تُند","باران","می‌بارد"], e:"🌧️"},
+  {w:["داییِ","مَن","بسیار","زیبا","ساز","می‌زند"], e:"🎵"},
+  {w:["اوستادِ","مَن","برایِ","مردم","ساز","می‌سازد"], e:"🪕"},
+  {w:["مَن","و","دوستانم","به","مدرسه","می‌رویم"], e:"🏫"},
+  {w:["دُنیا","زیبا","است","و","مَن","دوستش","دارم"], e:"🌍"},
+  {w:["آسمان","باران","می‌بارد","و","دریا","تُند","است"], e:"🌊"},
+  {w:["مَن","بسیار","تُند","می‌روم","و","می‌رسم"], e:"🏃"},
+  {w:["دایی","مَن","مردی","بسیار","تُند","است"], e:"🚗"},
+  {w:["سارا","و","مَنی","در","مدرسه","مُدیر","داریم"], e:"👔"},
+  {w:["مادرم","بسیار","مُدیر","است","و","بسیار","دوست","دارد"], e:"👩"},
+  {w:["مَن","در","مدرسه","بسیار","تُند","دَرس","می‌خوانم"], e:"📖"},
+  {w:["آن","زَن","و","مَرد","مُدیر","هستند"], e:"👥"},
+  {w:["در","مدرسهٔ","مَن","مُدیر","آمَد","و","سلام","کرد"], e:"👋"},
+  {w:["مَن","در","دریا","شنا","می‌روم","و","میرسم"], e:"🏊"},
+  {w:["دوستانم","زیبا","و","تُند","دَویدند","و","می‌رسند"], e:"👟"},
+  {w:["آسمان","تُند","باران","می‌بارد","و","ما","می‌مانیم"], e:"☔"},
+  {w:["مَن","بسیار","بُزُرگ","شُدَم","و","می‌روم"], e:"🌱"},
+  {w:["آن","مُرد","و","مردم","بسیار","دوستش","دارند"], e:"🌹"},
+  {w:["آن","مادرِ","مُدیر","و","بسیار","زیبا","است"], e:"👩‍🏫"},
+  {w:["ما","با","تُندی","باران","را","می‌رسیم","و","می‌مانیم"], e:"🌧️"},
+  {w:["آن","زَن","و","مَرد","با","تُندی","در","دریا","می‌روند"], e:"🏖️"},
+  {w:["آن","باران","بسیار","تُند","است","و","ما","می‌مانیم"], e:"💧"},
+  {w:["آن","دریا","بسیار","زیبا","و","بُزُرگ","است"], e:"🌊"},
+  {w:["دوستانِ","مَن","مُدیر","و","بسیار","بُزُرگ","هستند"], e:"🧑‍🤝‍🧑"},
+  {w:["مَن","با","دوستانم","به","آسمان","می‌نگرم"], e:"👀"},
+  {w:["آن","مردم","بسیار","زیبا","ساز","می‌سازند","و","می‌نوازند"], e:"🪕"},
+  {w:["در","آن","مدرسه","مُدیر","و","دوستان","هستند"], e:"🏫"},
+  {w:["مَن","و","دوستانم","در","باران","می‌رویم","و","می‌مانیم"], e:"🌦️"}
+];
+
+let order=[], currentIndex=0, score=0, slots=[], dragState=null;
+let audioCtx=null;
+
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function initGame(){
+  order=shuffle([...Array(sentences.length).keys()]).slice(0,10);
+  currentIndex=0;score=0;
+  document.getElementById('totalQ').textContent=order.length;
+  startSentence();
+}
+
+function getAudio(){
+  if(!audioCtx){
+    try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  }
+  if(audioCtx&&audioCtx.state==='suspended'){audioCtx.resume();}
+  return audioCtx;
+}
+
+function startSentence(){
+  var item=sentences[order[currentIndex]];
+  var words=item.w;
+  slots=new Array(words.length).fill(null);
+
+  document.getElementById('currentQ').textContent=currentIndex+1;
+  document.getElementById('scoreDisplay').textContent='امتیاز: '+score;
+
+  var slotsHtml='';
+  for(var i=0;i<words.length;i++){
+    slotsHtml+='<div class="slot-word" data-pos="'+i+'"></div>';
+  }
+  var shuffled=shuffle(words.map(function(w,i){return {w:w,id:i};}));
+  var wordsHtml='';
+  shuffled.forEach(function(obj){
+    wordsHtml+='<div class="word-card" data-word="'+obj.w+'">'+obj.w+'</div>';
+  });
+
+  document.getElementById('gameBox').innerHTML=
+    '<div class="prompt">کلمه‌ها را بکش و به ترتیب در خانه‌ها بگذار تا جمله درست شود 👇</div>'+
+    '<div class="sentence-slots" id="sentenceBox">'+slotsHtml+'</div>'+
+    '<div class="words-row" id="wordsBox">'+wordsHtml+'</div>'+
+    '<button class="btn-next" id="nextBtn" onclick="nextSentence()">جمله بعدی ←</button>';
+
+  document.querySelectorAll('.word-card').forEach(function(wc){wc.addEventListener('pointerdown',startDrag);});
+}
+
+function startDrag(e){
+  var el=e.currentTarget;
+  if(el.classList.contains('used'))return;
+  e.preventDefault();
+  dragState={el:el,ghost:null};
+  var ghost=document.createElement('div');
+  ghost.className='ghost';
+  ghost.textContent=el.dataset.word;
+  ghost.style.left=e.clientX+'px';
+  ghost.style.top=e.clientY+'px';
+  document.body.appendChild(ghost);
+  dragState.ghost=ghost;
+  el.classList.add('dragging');
+  document.addEventListener('pointermove',onMove);
+  document.addEventListener('pointerup',onEnd);
+  document.addEventListener('pointercancel',onEnd);
+}
+
+function onMove(e){
+  if(!dragState)return;
+  dragState.ghost.style.left=e.clientX+'px';
+  dragState.ghost.style.top=e.clientY+'px';
+  document.querySelectorAll('.slot-word').forEach(function(s){s.classList.remove('over');});
+  var target=document.elementFromPoint(e.clientX,e.clientY);
+  if(!target)return;
+  var slot=target.closest('.slot-word');
+  if(slot&&!slot.classList.contains('filled'))slot.classList.add('over');
+}
+
+function onEnd(e){
+  if(!dragState)return;
+  document.removeEventListener('pointermove',onMove);
+  document.removeEventListener('pointerup',onEnd);
+  document.removeEventListener('pointercancel',onEnd);
+  var el=dragState.el;
+  dragState.ghost.remove();
+  el.classList.remove('dragging');
+  document.querySelectorAll('.slot-word').forEach(function(s){s.classList.remove('over');});
+  var target=document.elementFromPoint(e.clientX,e.clientY);
+  dragState=null;
+  if(!target)return;
+  var slot=target.closest('.slot-word');
+  if(slot&&!slot.classList.contains('filled')){
+    placeWord(el,slot);
+  }
+}
+
+function placeWord(card,slot){
+  var pos=parseInt(slot.dataset.pos);
+  if(slots[pos]!==null)return;
+  var item=sentences[order[currentIndex]];
+  var expected=item.w[pos];
+  var word=card.dataset.word;
+  var correct=word===expected;
+
+  slot.textContent=word;
+  slot.classList.add('filled');
+
+  if(correct){
+    slot.classList.add('correct');
+    slots[pos]=word;
+    card.classList.add('used');
+    playSuccess();
+    burstStars(slot);
+    bearReact(true);
+    checkSentenceComplete();
+  } else {
+    slot.classList.add('wrong');
+    playError();
+    bearReact(false);
+    setTimeout(function(){
+      slot.textContent='';
+      slot.classList.remove('filled','wrong');
+    },500);
+  }
+}
+
+function checkSentenceComplete(){
+  var item=sentences[order[currentIndex]];
+  var allDone=true;
+  for(var i=0;i<item.w.length;i++){
+    if(!slots[i]||slots[i]!==item.w[i]){allDone=false;break;}
+  }
+  if(allDone){
+    score+=10;
+    document.getElementById('scoreDisplay').textContent='امتیاز: '+score;
+    document.getElementById('sentenceBox').classList.add('correct');
+    setTimeout(function(){showCelebration(item);},500);
+  }
+}
+
+function showCelebration(item){
+  var ov=document.getElementById('celebrateOverlay');
+  ov.innerHTML=
+    '<div class="celebrate-emoji">'+item.e+'</div>'+
+    '<div class="celebrate-word">'+item.w.join(' ')+'</div>'+
+    '<div class="celebrate-msg">🌟 آفرین! جمله را درست ساختی 🌟</div>'+
+    '<div class="celebrate-score">امتیاز: '+score+'</div>'+
+    '<button class="celebrate-btn" id="celebNextBtn">جمله بعدی ←</button>';
+  ov.classList.add('show');
+  document.getElementById('celebNextBtn').addEventListener('click',function(){
+    ov.classList.remove('show');
+    nextSentence();
+  });
+  burstManyStars();
+}
+
+function burstManyStars(){
+  var emojis=['⭐','🌟','✨','💫','🌈','🎉','🎊','💎'];
+  for(var i=0;i<40;i++){
+    setTimeout(function(){
+      var s=document.createElement('div');
+      s.className='star';
+      s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left=(Math.random()*window.innerWidth)+'px';
+      s.style.top=(Math.random()*window.innerHeight)+'px';
+      s.style.setProperty('--dx',(Math.random()*200-100)+'px');
+      s.style.setProperty('--dy',(-150-Math.random()*150)+'px');
+      s.style.fontSize=(24+Math.random()*24)+'px';
+      document.body.appendChild(s);
+      setTimeout(function(el){return function(){el.remove();};}(s),1200);
+    },i*40);
+  }
+}
+
+function burstStars(el){
+  var r=el.getBoundingClientRect();
+  var cx=r.left+r.width/2;
+  var cy=r.top+r.height/2;
+  var emojis=['⭐','🌟','✨','💫','🌈'];
+  for(var i=0;i<8;i++){
+    var s=document.createElement('div');
+    s.className='star';
+    s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left=cx+'px';
+    s.style.top=cy+'px';
+    var angle=(Math.PI*2*i)/8;
+    var dist=60+Math.random()*60;
+    s.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    s.style.setProperty('--dy',Math.sin(angle)*dist+'px');
+    document.body.appendChild(s);
+    setTimeout(function(el){return function(){el.remove();};}(s),1200);
+  }
+}
+
+function bearReact(happy){
+  var bear=document.getElementById('bear');
+  bear.textContent=happy?'🐻‍❄️':'🙈';
+  bear.classList.remove('happy','sad');
+  void bear.offsetWidth;
+  bear.classList.add(happy?'happy':'sad');
+  setTimeout(function(){bear.textContent='🐻';},700);
+}
+
+function playSuccess(){
+  var ctx=getAudio();
+  if(!ctx)return;
+  var freqs=[523.25,659.25,783.99];
+  freqs.forEach(function(f,i){
+    setTimeout(function(){
+      var o=ctx.createOscillator();
+      var g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=f;
+      o.type='sine';
+      g.gain.setValueAtTime(0.12,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+      o.start();o.stop(ctx.currentTime+0.3);
+    },i*90);
+  });
+}
+
+function playError(){
+  var ctx=getAudio();
+  if(!ctx)return;
+  var o=ctx.createOscillator();
+  var g=ctx.createGain();
+  o.connect(g);g.connect(ctx.destination);
+  o.frequency.value=220;
+  o.type='sawtooth';
+  g.gain.setValueAtTime(0.1,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+  o.start();o.stop(ctx.currentTime+0.3);
+}
+</script>
+<script>
+function nextSentence(){
+  if(currentIndex<order.length-1){
+    currentIndex++;
+    startSentence();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  var total=order.length*10;
+  var pct=Math.round(score/total*100);
+  var msg=pct>=90?'عالی! تو یک قهرمان جمله‌سازی هستی! 🏆':pct>=70?'خیلی خوب بود! به تلاش ادامه بده 💪':pct>=50?'خوب بود، کمی بیشتر تمرین کن 📚':'اشکالی ندارد، دوباره تلاش کن 🌱';
+  document.getElementById('progressBar').style.display='none';
+  document.getElementById('gameBox').innerHTML=
+    '<div class="result">'+
+    '<h2>پایان فعالیت 🎉</h2>'+
+    '<div class="score">'+score+' از '+total+'</div>'+
+    '<div class="detail"><p>درصد موفقیت: '+pct+'%</p><p>'+msg+'</p></div>'+
+    '<button class="btn-restart" onclick="initGame()">بازی مجدد</button>'+
+    '</div>';
+  burstManyStars();
+}
+
+(function(){
+  var bg=document.getElementById('bgParticles');
+  for(var i=0;i<18;i++){
+    var p=document.createElement('div');
+    p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.top=Math.random()*100+'%';
+    p.style.animationDelay=(Math.random()*12)+'s';
+    p.style.animationDuration=(8+Math.random()*8)+'s';
+    p.style.width=p.style.height=(8+Math.random()*12)+'px';
+    bg.appendChild(p);
+  }
+})();
+
+window.onload=initGame;
+</script>
+</body>
+</html>
